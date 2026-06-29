@@ -1,0 +1,73 @@
+<header>
+
+  <app-header-client></app-header-client>
+</header>
+
+<div class="page-container">
+  <div class="container animated fadeIn">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" *ngIf="cargando">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div class="alert alert-danger mt-3" *ngIf="errorMessage" role="alert">
+      {{ errorMessage }}
+    </div>
+
+    <div class="row justify-content-center mt-4">
+      <div class="col-md-8">
+        <div class="card">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Califica tu Experiencia</h5>
+          </div>
+
+          <div class="card-body">
+            <div *ngIf="pedidoActual && comercio && repartidor">
+              <div class="pedido-info mb-4">
+                <h6>Detalles del Pedido #{{ pedidoActual.num_Pedido }}</h6>
+                <p *ngIf="comercio?.nombre">{{ comercio.nombre }}</p>
+                <p *ngIf="repartidor?.nombre && repartidor?.apellido1">Repartidor: {{ repartidor.nombre }} {{ repartidor.apellido1 }}</p>
+              </div>
+
+              <form [formGroup]="feedbackForm" (ngSubmit)="onSubmitFeedback()">
+                <div class="mb-4">
+                  <label for="feedback" class="form-label">¿Cómo fue tu experiencia?</label>
+                  <textarea
+                    id="feedback"
+                    formControlName="feedback"
+                    class="form-control"
+                    [ngClass]="{'is-invalid': feedbackForm.get('feedback')?.touched && feedbackForm.get('feedback')?.invalid}"
+                    rows="4"
+                    placeholder="Comparte tu opinión sobre tu experiencia...">
+                  </textarea>
+                  <div class="invalid-feedback" *ngIf="feedbackForm.get('feedback')?.touched && feedbackForm.get('feedback')?.errors?.['required']">
+                    Por favor comparte tu opinión
+                  </div>
+                  <div class="invalid-feedback" *ngIf="feedbackForm.get('feedback')?.touched && feedbackForm.get('feedback')?.errors?.['minlength']">
+                    El comentario debe tener al menos 10 caracteres
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                  <button type="button" class="btn btn-secondary" (click)="navigateToMainPage()">
+                    Cancelar
+                  </button>
+                  <button type="submit" class="btn btn-primary" [disabled]="feedbackForm.invalid || cargando">
+                    Enviar Feedback
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="text-center py-4" *ngIf="!pedidoActual || !comercio || !repartidor">
+              No hay pedido disponible para calificar
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

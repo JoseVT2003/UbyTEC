@@ -1,0 +1,96 @@
+<header>
+  <app-header-client></app-header-client>
+</header>
+
+<div class="page-container">
+  <div class="container animated fadeIn">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" *ngIf="cargando">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div class="alert alert-danger mt-3" *ngIf="errorMessage" role="alert">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Main Content -->
+    <div class="row justify-content-center mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Detalles de Pedidos</h5>
+          </div>
+
+          <div class="card-body">
+            <div *ngIf="pedidos.length === 0" class="alert alert-warning">
+              No se encontraron datos de pedidos
+            </div>
+
+            <div *ngFor="let pedidoDetalle of pedidos" class="pedido-card mb-4">
+              <div class="card">
+                <div class="card-body">
+                  <h6 class="border-bottom pb-2">Información del Pedido #{{pedidoDetalle.pedido.num_Pedido}}</h6>
+
+                  <div class="row mb-3">
+                    <div class="col-md-6">
+                      <p><strong>Estado:</strong>
+                        <span [ngClass]="{
+                          'badge bg-warning': pedidoDetalle.pedido.estado === 'En camino',
+                          'badge bg-success': pedidoDetalle.pedido.estado === 'Finalizado',
+                          'badge bg-info': pedidoDetalle.pedido.estado === 'Nuevo'
+                        }">
+                          {{pedidoDetalle.pedido.estado}}
+                        </span>
+                      </p>
+                    </div>
+                    <div class="col-md-6">
+                      <p><strong>Monto Total:</strong> ₡{{pedidoDetalle.pedido.monto_Total | number:'1.0-0'}}</p>
+                      <p><strong>Comercio:</strong> {{pedidoDetalle.pedido.cedula_Comercio}}</p>
+                    </div>
+                  </div>
+
+                  <div *ngIf="pedidoDetalle.repartidor" class="mb-3">
+                    <h6 class="border-bottom pb-2">Información del Repartidor</h6>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <p><strong>Nombre:</strong> {{pedidoDetalle.repartidor.nombre}}
+                           {{pedidoDetalle.repartidor.apellido1}} {{pedidoDetalle.repartidor.apellido2}}</p>
+                        <p><strong>Usuario:</strong> {{pedidoDetalle.repartidor.usuario}}</p>
+                      </div>
+                      <div class="col-md-6">
+                        <p><strong>Correo:</strong> {{pedidoDetalle.repartidor.correo}}</p>
+                        <p><strong>Estado:</strong> {{pedidoDetalle.repartidor.disponible}}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div *ngIf="pedidoDetalle.direccionPedido" class="mb-3">
+                    <h6 class="border-bottom pb-2">Dirección de Entrega</h6>
+                    <p>{{pedidoDetalle.direccionPedido.provincia}},
+                       {{pedidoDetalle.direccionPedido.canton}},
+                       {{pedidoDetalle.direccionPedido.distrito}}</p>
+                  </div>
+
+                  <div class="d-flex justify-content-end mt-3">
+                    <button class="btn btn-primary"
+                            [disabled]="pedidoDetalle.pedido.estado === 'Finalizado'"
+                            (click)="confirmarRecepcion(pedidoDetalle.pedido.num_Pedido, pedidoDetalle.pedido.id_Repartidor)">
+                      Confirmar Recepción
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-start mt-4">
+              <button class="btn btn-secondary" (click)="volver()">Volver</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
