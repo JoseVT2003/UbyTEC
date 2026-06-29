@@ -1,0 +1,58 @@
+.report-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.report-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.report-title {
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.loading-container {
+  text-align: center;
+  padding: 40px;
+}
+
+.table-container {
+  margin-bottom: 30px;
+}
+
+.table {
+  margin-top: 15px;
+}
+
+.table th {
+  background-color: #f8f9fa;
+}
+
+.totals-row {
+  background-color: #f8f9fa;
+}
+
+.report-footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid #dee2e6;
+  font-size: 0.9em;
+  color: #666;
+}
+
+.alert {
+  margin: 20px 0;
+}
+
+@media (max-width: 768px) {
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .table {
+    min-width: 700px;
+  }
+}
