@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # SQL Server
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      SA_PASSWORD: "TU_PASSWORD"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - ubytec-network
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "TU_PASSWORD", "-Q", "SELECT 1", "-No"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MongoDB
+  mongodb:
+    image: mongo:7.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ubytec
+      MONGO_INITDB_ROOT_PASSWORD: TU_PASSWORD
+      MONGO_INITDB_DATABASE: UbyTec
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - ubytec-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API .NET
+  ubytec-api:
+    build:
+      context: ./UbyAPI/UbyApi
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: "https://+:5001;http://+:5000"
+      ConnectionStrings__SqlServerConnection: "Data Source=sqlserver;Initial Catalog=ubybase;User ID=sa;Password=TU_PASSWORD;Encrypt=true;TrustServerCertificate=true;"
+      ConnectionStrings__MongoDB: "mongodb://ubytec:TU_PASSWORD@mongodb:27017/UbyTec"
+      AllowedOrigins__0: "http://localhost:4200"
+      AllowedOrigins__1: "https://localhost:4200"
+    ports:
+      - "5001:5001"
+      - "5000:5000"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    networks:
+      - ubytec-network
+    volumes:
+      - ./UbyAPI/UbyApi:/app
+
+  # Frontend Angular
+  ubytec-frontend:
+    build:
+      context: ./UbyTEC
+      dockerfile: Dockerfile
+    ports:
+      - "4200:4200"
+    depends_on:
+      - ubytec-api
+    networks:
+      - ubytec-network
+    environment:
+      API_URL: "https://localhost:5001"
+
+volumes:
+  sqlserver_data:
+  mongodb_data:
+
+networks:
+  ubytec-network:
+    driver: bridge
